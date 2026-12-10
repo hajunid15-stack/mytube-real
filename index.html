@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>MyTube</title>
+<style>
+:root{--bg:#101114;--panel:#191b20;--panel2:#22252c;--text:#f4f5f7;--muted:#a4a8b1;--accent:#ff3b54;--line:#30333b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.top{height:68px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#101114f2;backdrop-filter:blur(14px);z-index:5}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px;white-space:nowrap}.logo b{color:var(--accent)}
+.search{display:flex;max-width:650px;flex:1;margin:auto}.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:24px 0 0 24px;padding:12px 17px;color:var(--text);outline:none}.search button{background:var(--panel2);border:1px solid var(--line);border-left:0;border-radius:0 24px 24px 0;padding:0 20px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff3b54,#865bff);display:grid;place-items:center;font-weight:800}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 68px)}aside{padding:20px 12px;border-right:1px solid var(--line)}.nav{width:100%;text-align:left;padding:13px 15px;border-radius:12px;background:transparent;color:var(--muted);margin-bottom:5px}.nav.active,.nav:hover{background:var(--panel2);color:white}.nav span{display:inline-block;width:28px}
+main{padding:24px;min-width:0}.chips{display:flex;gap:9px;overflow:auto;margin-bottom:22px}.chip{background:var(--panel2);border-radius:20px;padding:9px 16px;white-space:nowrap;color:var(--muted)}.chip.active{background:#f4f5f7;color:#15161a}
+h1{font-size:25px;margin:4px 0 8px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px}.video{cursor:pointer;min-width:0}.thumb{aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#303747,#171a21);display:grid;place-items:center;position:relative;overflow:hidden}.thumb .play{font-size:38px;opacity:.9}.thumb small{position:absolute;right:9px;bottom:8px;background:#000b;padding:3px 7px;border-radius:5px}.vtitle{font-weight:700;margin:10px 0 5px;line-height:1.4}.meta{font-size:13px;color:var(--muted)}
+.player-wrap{display:none;max-width:1000px;margin:0 auto}.player{aspect-ratio:16/9;background:#000;border-radius:15px;overflow:hidden}.player iframe{width:100%;height:100%;border:0}.player-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:13px 0 25px}.field{background:var(--panel);color:white;border:1px solid var(--line);padding:10px 12px;border-radius:9px;min-width:0}.player-tools input{flex:1;min-width:180px}.primary{background:var(--accent);padding:10px 16px;border-radius:9px;font-weight:700}.secondary{background:var(--panel2);padding:10px 14px;border-radius:9px}.notice{background:#20232a;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13px;line-height:1.6;margin-top:15px}
+.empty{padding:45px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.mobile-nav{display:none}
+@media(max-width:760px){.top{padding:0 13px;gap:10px}.logo{font-size:20px}.top .avatar{display:none}.layout{display:block}aside{display:none}main{padding:18px 14px 90px}.search input{padding:10px 12px}.search button{padding:0 13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.vtitle{font-size:14px}.meta{font-size:12px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#15171cf5;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:8}.mobile-nav button{background:transparent;color:var(--muted);font-size:11px}.mobile-nav button strong{display:block;font-size:20px;margin-bottom:2px}.player-wrap{padding:0}.player{border-radius:10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">▶ <b>My</b>Tube</div>
+  <form class="search" id="searchForm"><input id="searchInput" placeholder="동영상 검색 또는 제목 입력" autocomplete="off"><button>검색</button></form>
+  <div class="avatar">M</div>
+</header>
+<div class="layout">
+<aside>
+  <button class="nav active" data-page="home"><span>⌂</span>홈</button>
+  <button class="nav" data-page="shorts"><span>▣</span>쇼츠</button>
+  <button class="nav" data-page="search"><span>⌕</span>검색</button>
+  <button class="nav" data-page="saved"><span>♡</span>보관함</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 8px">
+  <button class="nav" data-page="settings"><span>⚙</span>설정</button>
+</aside>
+<main>
+  <section id="homePage">
+    <div class="chips"><button class="chip active">전체</button><button class="chip">음악</button><button class="chip">게임</button><button class="chip">마인크래프트</button><button class="chip">애니메이션</button><button class="chip">과학</button></div>
+    <h1 id="heading">추천 동영상</h1><div class="sub">MyTube에서 보고 싶은 영상을 찾아보세요.</div>
+    <div class="grid" id="videoGrid">
+      <div class="empty" style="grid-column:1/-1">아직 등록된 영상이 없어요.<br>위 검색창에서 영상 제목을 검색하거나 영상 주소를 플레이어에 붙여넣어 보세요.</div>
+    </div>
+  </section>
+  <section class="player-wrap" id="playerPage">
+    <button class="secondary" id="backBtn" style="margin-bottom:15px">← 돌아가기</button>
+    <div class="player"><iframe id="ytFrame" src="" title="MyTube 동영상 플레이어" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <h2 id="playingTitle">동영상 재생</h2>
+    <div class="player-tools">
+      <input class="field" id="videoUrl" placeholder="YouTube 영상 주소 또는 영상 ID">
+      <button class="primary" id="loadVideo">영상 열기</button>
+      <select class="field" id="speed">
+        <option value="0.25">0.25배</option><option value="0.5">0.5배</option><option value="0.75">0.75배</option><option value="1" selected>1배</option><option value="1.25">1.25배</option><option value="1.5">1.5배</option><option value="1.75">1.75배</option><option value="2">2배</option><option value="2.5">2.5배</option><option value="3">3배</option><option value="4">4배</option><option value="5">5배</option><option value="6">6배</option><option value="7">7배</option><option value="8">8배</option>
+      </select>
+    </div>
+    <div class="notice">현재는 YouTube 공식 임베드 플레이어를 사용합니다. 실제 재생 가능한 배속은 YouTube 플레이어가 허용하는 범위에 따라 달라질 수 있으며, 모든 영상에서 8배속이 보장되지는 않습니다. 잠금화면·백그라운드 재생도 브라우저와 운영체제의 지원이 필요합니다.</div>
+  </section>
+  <section id="otherPage" style="display:none"><h1 id="otherTitle">보관함</h1><p class="sub" id="otherText">저장한 영상이 여기에 표시됩니다.</p><div class="empty">이 기능은 다음 개발 단계에서 연결할게요.</div></section>
+</main>
+</div>
+<nav class="mobile-nav">
+<button data-page="home"><strong>⌂</strong>홈</button><button data-page="shorts"><strong>▣</strong>쇼츠</button><button data-page="search"><strong>⌕</strong>검색</button><button data-page="saved"><strong>♡</strong>보관함</button><button data-page="settings"><strong>⚙</strong>설정</button>
+</nav>
+<script>
+const home=document.getElementById('homePage'), player=document.getElementById('playerPage'), other=document.getElementById('otherPage');
+const frame=document.getElementById('ytFrame'), urlInput=document.getElementById('videoUrl');
+function showPage(page){
+  player.style.display='none';home.style.display='none';other.style.display='none';
+  if(page==='home'||page==='shorts'||page==='search'){home.style.display='block';document.getElementById('heading').textContent=page==='shorts'?'쇼츠':page==='search'?'검색 결과':'추천 동영상';}
+  else {other.style.display='block';document.getElementById('otherTitle').textContent=page==='settings'?'설정':'보관함';document.getElementById('otherText').textContent=page==='settings'?'MyTube 설정':'저장한 영상이 여기에 표시됩니다.';}
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function extractId(value){
+  value=value.trim();
+  if(/^[\w-]{11}$/.test(value)) return value;
+  try{let u=new URL(value);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1).split('/')[0];if(u.searchParams.get('v'))return u.searchParams.get('v');let m=u.pathname.match(/\/(?:embed|shorts)\/([\w-]{11})/);if(m)return m[1];}catch(e){}
+  return null;
+}
+function openVideo(value,title='동영상 재생'){
+ const id=extractId(value);
+ if(!id){alert('올바른 YouTube 영상 주소 또는 11자리 영상 ID를 입력해 주세요.');return;}
+ home.style.display='none';other.style.display='none';player.style.display='block';
+ frame.src='https://www.youtube-nocookie.com/embed/'+id+'?enablejsapi=1&rel=0';
+ document.getElementById('playingTitle').textContent=title;
+ urlInput.value=value;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('loadVideo').addEventListener('click',()=>openVideo(urlInput.value));
+document.getElementById('backBtn').addEventListener('click',()=>{frame.src='';showPage('home')});
+document.getElementById('searchForm').addEventListener('submit',e=>{
+ e.preventDefault();let q=document.getElementById('searchInput').value.trim();if(!q)return;
+ // Search uses YouTube's public results page in a new tab; API-backed in-site search is a later integration.
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+});
+document.getElementById('speed').addEventListener('change',e=>{
+ const speed=Number(e.target.value);
+ // Official embedded player does not expose arbitrary speed control through this basic prototype.
+ alert(speed+'배속을 선택했어요. 공식 임베드 플레이어가 이 배속을 지원하는 경우에만 적용할 수 있습니다.');
+});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active')}));
+</script>
+</body></html>
